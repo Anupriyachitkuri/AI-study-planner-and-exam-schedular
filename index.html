@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Study Planner Ultra Pro</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    overflow-x:hidden;
+    color:white;
+    background:
+    radial-gradient(circle at top left,#7c3aed,transparent 30%),
+    radial-gradient(circle at bottom right,#06b6d4,transparent 30%),
+    linear-gradient(135deg,#0f172a,#111827,#1e1b4b);
+    animation:bgMove 10s infinite alternate;
+}
+
+@keyframes bgMove{
+    0%{
+        background-position:left top,right bottom;
+    }
+    100%{
+        background-position:right top,left bottom;
+    }
+}
+
+body::before{
+    content:'';
+    position:fixed;
+    width:100%;
+    height:100%;
+    background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);
+    background-size:40px 40px;
+    z-index:-1;
+}
+
+.container{
+    width:95%;
+    max-width:1300px;
+    margin:auto;
+    padding:30px 0;
+}
+
+h1{
+    text-align:center;
+    font-size:50px;
+    margin-bottom:25px;
+    background:linear-gradient(to right,#38bdf8,#a855f7,#ec4899);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    flex:1;
+    min-width:220px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.1);
+    padding:25px;
+    border-radius:25px;
+    backdrop-filter:blur(15px);
+    transition:0.4s;
+    position:relative;
+    overflow:hidden;
+}
+
+.stat-card:hover{
+    transform:translateY(-8px) scale(1.02);
+}
+
+.stat-card::before{
+    content:'';
+    position:absolute;
+    width:150%;
+    height:150%;
+    background:linear-gradient(45deg,transparent,
+    rgba(255,255,255,0.1),transparent);
+    transform:rotate(45deg);
+    top:-60%;
+    left:-60%;
+    animation:shine 4s infinite;
+}
+
+@keyframes shine{
+    100%{
+        left:120%;
+    }
+}
+
+.stat-card h2{
+    color:#38bdf8;
+    margin-bottom:10px;
+}
+
+.stat{
+    font-size:35px;
+    font-weight:bold;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+}
+
+.section{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.1);
+    padding:25px;
+    border-radius:25px;
+    backdrop-filter:blur(12px);
+    position:relative;
+}
+
+.section h2{
+    margin-bottom:18px;
+    color:#c084fc;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    margin-bottom:15px;
+    background:rgba(255,255,255,0.12);
+    color:white;
+    outline:none;
+}
+
+input::placeholder,
+textarea::placeholder{
+    color:#ddd;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg,#06b6d4,#8b5cf6);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:bold;
+}
+
+button:hover{
+    transform:scale(1.02);
+    opacity:0.9;
+}
+
+ul{
+    list-style:none;
+    margin-top:20px;
+}
+
+li{
+    background:rgba(255,255,255,0.08);
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:15px;
+    transition:0.3s;
+    border-left:5px solid #8b5cf6;
+}
+
+li:hover{
+    transform:translateX(5px);
+}
+
+.delete-btn{
+    background:#ef4444;
+    margin-top:10px;
+}
+
+.progress-container{
+    margin-top:20px;
+    background:#1e293b;
+    border-radius:20px;
+    overflow:hidden;
+    height:25px;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:
+    linear-gradient(90deg,#06b6d4,#8b5cf6,#ec4899);
+    transition:0.5s;
+}
+
+.timer-box{
+    text-align:center;
+    margin-top:25px;
+}
+
+.timer{
+    font-size:60px;
+    margin:20px 0;
+    color:#38bdf8;
+}
+
+.quote{
+    margin-top:25px;
+    text-align:center;
+    font-size:18px;
+    color:#ddd;
+}
+
+.calendar{
+    margin-top:20px;
+    padding:20px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.05);
+}
+
+.ai-result{
+    margin-top:20px;
+    line-height:2;
+}
+
+.footer{
+    text-align:center;
+    margin-top:40px;
+    opacity:0.7;
+}
+
+.glow{
+    position:fixed;
+    width:300px;
+    height:300px;
+    background:#8b5cf6;
+    filter:blur(120px);
+    opacity:0.2;
+    z-index:-1;
+}
+
+.glow.one{
+    top:0;
+    left:0;
+}
+
+.glow.two{
+    bottom:0;
+    right:0;
+    background:#06b6d4;
+}
+
+@media(max-width:900px){
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+
+    h1{
+        font-size:35px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<div class="container">
+
+<h1>🚀 AI Study Planner Ultra Pro</h1>
+
+<!-- TOP STATS -->
+
+<div class="top-bar">
+
+<div class="stat-card">
+<h2>Total Subjects</h2>
+<div class="stat" id="subjectsCount">0</div>
+</div>
+
+<div class="stat-card">
+<h2>Total Exams</h2>
+<div class="stat" id="examCount">0</div>
+</div>
+
+<div class="stat-card">
+<h2>Study Progress</h2>
+<div class="stat" id="progressText">0%</div>
+</div>
+
+<div class="stat-card">
+<h2>Focus Mode</h2>
+<div class="stat" id="focusStatus">Ready</div>
+</div>
+
+</div>
+
+<!-- MAIN GRID -->
+
+<div class="grid">
+
+<!-- STUDY SECTION -->
+
+<div class="section">
+
+<h2>📚 Study Planner</h2>
+
+<input type="text" id="subject"
+placeholder="Enter Subject">
+
+<input type="number" id="hours"
+placeholder="Study Hours">
+
+<select id="priority">
+<option>High Priority</option>
+<option>Medium Priority</option>
+<option>Low Priority</option>
+</select>
+
+<button onclick="addStudy()">
+Add Subject
+</button>
+
+<ul id="studyList"></ul>
+
+<div class="progress-container">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+</div>
+
+<!-- EXAM SECTION -->
+
+<div class="section">
+
+<h2>📝 Exam Scheduler</h2>
+
+<input type="text" id="examSubject"
+placeholder="Exam Subject">
+
+<input type="date" id="examDate">
+
+<button onclick="addExam()">
+Add Exam
+</button>
+
+<ul id="examList"></ul>
+
+<div class="calendar">
+📅 Stay consistent and revise daily!
+</div>
+
+</div>
+
+</div>
+
+<!-- TIMER -->
+
+<div class="section timer-box">
+
+<h2>⏳ Pomodoro Timer</h2>
+
+<div class="timer" id="timer">25:00</div>
+
+<button onclick="startTimer()">
+Start Focus Session
+</button>
+
+</div>
+
+<!-- AI SECTION -->
+
+<div class="section" style="margin-top:25px;">
+
+<h2>🤖 AI Smart Suggestions</h2>
+
+<textarea id="goal" rows="5"
+placeholder="Enter your study goal..."></textarea>
+
+<button onclick="generateAI()">
+Generate AI Plan
+</button>
+
+<div class="ai-result" id="aiResult"></div>
+
+</div>
+
+<!-- QUOTES -->
+
+<div class="quote" id="quote">
+"Discipline is the bridge between goals and success."
+</div>
+
+<div class="footer">
+Made with ❤️ | AI Study Planner Ultra Pro
+</div>
+
+</div>
+
+<script>
+
+let studyPlans =
+JSON.parse(localStorage.getItem("studyPlans")) || [];
+
+let exams =
+JSON.parse(localStorage.getItem("exams")) || [];
+
+function saveData(){
+
+    localStorage.setItem(
+    "studyPlans",
+    JSON.stringify(studyPlans));
+
+    localStorage.setItem(
+    "exams",
+    JSON.stringify(exams));
+}
+
+function updateDashboard(){
+
+    document.getElementById("subjectsCount")
+    .innerText = studyPlans.length;
+
+    document.getElementById("examCount")
+    .innerText = exams.length;
+
+    let progress = studyPlans.length * 20;
+
+    if(progress > 100){
+        progress = 100;
+    }
+
+    document.getElementById("progressText")
+    .innerText = progress + "%";
+
+    document.getElementById("progressBar")
+    .style.width = progress + "%";
+}
+
+function renderStudy(){
+
+    let list =
+    document.getElementById("studyList");
+
+    list.innerHTML = "";
+
+    studyPlans.forEach((item,index)=>{
+
+        list.innerHTML += `
+        <li>
+        📘 <b>${item.subject}</b><br>
+        ⏰ ${item.hours} Hours<br>
+        ⭐ ${item.priority}
+
+        <button class="delete-btn"
+        onclick="deleteStudy(${index})">
+        Delete
+        </button>
+        </li>
+        `;
+    });
+}
+
+function renderExams(){
+
+    let list =
+    document.getElementById("examList");
+
+    list.innerHTML = "";
+
+    exams.forEach((item,index)=>{
+
+        list.innerHTML += `
+        <li>
+        📝 <b>${item.subject}</b><br>
+        📅 ${item.date}
+
+        <button class="delete-btn"
+        onclick="deleteExam(${index})">
+        Delete
+        </button>
+        </li>
+        `;
+    });
+}
+
+function addStudy(){
+
+    let subject =
+    document.getElementById("subject").value;
+
+    let hours =
+    document.getElementById("hours").value;
+
+    let priority =
+    document.getElementById("priority").value;
+
+    if(subject==="" || hours===""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    studyPlans.push({
+        subject,
+        hours,
+        priority
+    });
+
+    saveData();
+    renderStudy();
+    updateDashboard();
+
+    document.getElementById("subject").value="";
+    document.getElementById("hours").value="";
+}
+
+function addExam(){
+
+    let subject =
+    document.getElementById("examSubject").value;
+
+    let date =
+    document.getElementById("examDate").value;
+
+    if(subject==="" || date===""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    exams.push({
+        subject,
+        date
+    });
+
+    saveData();
+    renderExams();
+    updateDashboard();
+
+    document.getElementById("examSubject").value="";
+    document.getElementById("examDate").value="";
+}
+
+function deleteStudy(index){
+
+    studyPlans.splice(index,1);
+
+    saveData();
+    renderStudy();
+    updateDashboard();
+}
+
+function deleteExam(index){
+
+    exams.splice(index,1);
+
+    saveData();
+    renderExams();
+    updateDashboard();
+}
+
+/* AI */
+
+function generateAI(){
+
+    let goal =
+    document.getElementById("goal").value;
+
+    let result = `
+    ✅ Study consistently daily<br>
+    ✅ Focus on weak subjects<br>
+    ✅ Practice mock tests<br>
+    ✅ Revise every Sunday<br>
+    ✅ Stay hydrated and sleep well<br><br>
+
+    🎯 Your Goal:
+    <b>${goal}</b>
+    `;
+
+    document.getElementById("aiResult")
+    .innerHTML = result;
+}
+
+/* TIMER */
+
+let time = 1500;
+let running = false;
+
+function startTimer(){
+
+    if(running) return;
+
+    running = true;
+
+    document.getElementById("focusStatus")
+    .innerText = "Running";
+
+    let interval = setInterval(()=>{
+
+        let minutes =
+        Math.floor(time/60);
+
+        let seconds =
+        time%60;
+
+        seconds =
+        seconds < 10 ? "0"+seconds : seconds;
+
+        document.getElementById("timer")
+        .innerText =
+        `${minutes}:${seconds}`;
+
+        time--;
+
+        if(time < 0){
+
+            clearInterval(interval);
+
+            running = false;
+
+            time = 1500;
+
+            alert("Focus Session Completed!");
+
+            document.getElementById("focusStatus")
+            .innerText = "Completed";
+
+            document.getElementById("timer")
+            .innerText = "25:00";
+        }
+
+    },1000);
+}
+
+/* QUOTES */
+
+const quotes = [
+
+"Push yourself because no one else will.",
+"Small progress is still progress.",
+"Consistency creates success.",
+"Dream big and work hard.",
+"Stay focused and never quit."
+
+];
+
+setInterval(()=>{
+
+    let random =
+    Math.floor(Math.random()*quotes.length);
+
+    document.getElementById("quote")
+    .innerText = quotes[random];
+
+},4000);
+
+renderStudy();
+renderExams();
+updateDashboard();
+
+</script>
+
+</body>
+</html>
